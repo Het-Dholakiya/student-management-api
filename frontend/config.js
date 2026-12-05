@@ -1,1 +1,1 @@
-export { API_BASE_URL } from "./config/production.js";
+export { API_BASE_URL } from "./config/development.js";
