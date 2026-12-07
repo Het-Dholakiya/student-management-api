@@ -11,3 +11,6 @@ __pycache__/
 
 # SQLite database
 instance/*.db
+
+# Application logs
+logs/

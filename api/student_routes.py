@@ -1,4 +1,4 @@
-from flask import jsonify, request
+from flask import jsonify, request, current_app
 from api import student_bp
 from models.students import Student
 from extensions import db
@@ -154,7 +154,8 @@ def create_student():
 
     if result is not None:
         return result
-
+    
+    current_app.logger.info("Student created successfully")
     return success_response("Student created successfully",student_to_dict(student),201)
 
 
@@ -184,6 +185,8 @@ def update_students(student_id):
 
     if result is not None:
         return result
+    
+    current_app.logger.info("Student updated successfully")
 
     return success_response("Student updated successfully",student_to_dict(student),200)
 
@@ -228,7 +231,9 @@ def patch_students(student_id):
     if result is not None:
         return result
 
-    return success_response("Student updated successfully",student_to_dict(student),200)
+    current_app.logger.info("Student partially updated successfully")
+
+    return success_response("Student partially updated successfully",student_to_dict(student),200)
 
 
 @student_bp.route("/students/<int:student_id>", methods=["DELETE"])
@@ -245,6 +250,8 @@ def delete_student(student_id):
     if result is not None:
         return result
     
+    current_app.logger.info("Student deleted successfully")
+
     return success_response("Student deleted successfully",status_code=200)
 
 

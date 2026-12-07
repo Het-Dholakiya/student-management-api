@@ -6,6 +6,15 @@ from api import student_bp
 import api.student_routes
 from utils import error_response
 import logging
+from logging.handlers import RotatingFileHandler
+import os 
+
+os.makedirs("logs", exist_ok=True)
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s: %(message)s"
+)
 
 app = Flask(__name__,
             static_folder="frontend",
@@ -13,7 +22,21 @@ app = Flask(__name__,
 
 app.config.from_object(Config)
 
+file_handler = RotatingFileHandler(
+    "logs/app.log",
+    maxBytes=1024 * 1024,
+    backupCount=5
+)
+
+file_handler.setLevel(logging.INFO)
+
+file_handler.setFormatter(
+    logging.Formatter("%(asctime)s %(levelname)s: %(message)s")
+)
+
+app.logger.addHandler(file_handler)
 db.init_app(app)
+
 app.register_blueprint(student_bp,url_prefix="/api")
 
 with app.app_context():

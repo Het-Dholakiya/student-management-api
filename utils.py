@@ -15,6 +15,7 @@ def commit_changes():
         return None
     except IntegrityError:
         db.session.rollback()
+        current_app.logger.warning("Database constraint violation")
         return error_response("Database constraint violation",409)
     except SQLAlchemyError:
         db.session.rollback()
