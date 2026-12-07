@@ -2,6 +2,7 @@ from flask import jsonify, request
 from api import student_bp
 from models.students import Student
 from extensions import db
+from utils import error_response, commit_changes, success_response
 
 def student_to_dict(student):
     return {
@@ -123,8 +124,8 @@ def get_all_students():
     students = Student.query.all()
 
     student_list = [student_to_dict(student) for student in students]
-    
-    return jsonify(student_list)
+
+    return success_response("Students retrieved successfully",student_list,200)
 
 
 @student_bp.route("/students", methods=["POST"])
@@ -135,9 +136,9 @@ def create_student():
 
     if error:
         if error == "Email already exists":
-            return jsonify({"error": error}), 409
+            return error_response(error,409)
         
-        return jsonify({"error": error}), 400
+        return error_response(error,400)
     
     student = Student(
         name = data["name"].strip(),
@@ -146,11 +147,15 @@ def create_student():
         semester = data["semester"],
         marks = data["marks"]
     )
-
+    
     db.session.add(student)
-    db.session.commit()
+    
+    result = commit_changes()
 
-    return jsonify(student_to_dict(student)), 201
+    if result is not None:
+        return result
+
+    return success_response("Student created successfully",student_to_dict(student),201)
 
 
 @student_bp.route("/students/<int:student_id>", methods=["PUT"])
@@ -158,27 +163,29 @@ def update_students(student_id):
     student = Student.query.get(student_id)
     
     if not student:
-        return jsonify({"error":"Student not found"}),404
-
+        return error_response("Student not found",404)
     data = request.get_json(silent=True)
 
     error = validate_student_data(data, student_id)
 
     if error:
         if error == "Email already exists":
-            return jsonify({"error": error}), 409
+            return error_response(error,409)
         
-        return jsonify({"error": error}), 400
+        return error_response(error,400)
 
     student.name = data["name"].strip()
     student.email = data["email"].strip()
     student.course = data["course"].strip()
     student.semester = data["semester"]
     student.marks = data["marks"]
+    
+    result = commit_changes()
 
-    db.session.commit()
+    if result is not None:
+        return result
 
-    return jsonify(student_to_dict(student)), 200
+    return success_response("Student updated successfully",student_to_dict(student),200)
 
 
 @student_bp.route("/students/<int:student_id>", methods=["PATCH"])
@@ -186,7 +193,7 @@ def patch_students(student_id):
     student = Student.query.get(student_id)
 
     if not student:
-        return jsonify({"error":"Student not found"}), 404
+        return error_response("Student not found",404)
     
     data = request.get_json(silent=True)
 
@@ -195,9 +202,9 @@ def patch_students(student_id):
     if error:
 
         if error == "Email already exists":
-            return jsonify({"error": error}), 409
+            return error_response(error,409)
 
-        return jsonify({"error": error}), 400
+        return error_response(error,400)
     
     for field in data:
 
@@ -216,9 +223,12 @@ def patch_students(student_id):
         elif field == "marks":
             student.marks = data[field]           
 
-    db.session.commit()
+    result = commit_changes()
 
-    return jsonify(student_to_dict(student)), 200
+    if result is not None:
+        return result
+
+    return success_response("Student updated successfully",student_to_dict(student),200)
 
 
 @student_bp.route("/students/<int:student_id>", methods=["DELETE"])
@@ -226,12 +236,16 @@ def delete_student(student_id):
     student = Student.query.get(student_id)
 
     if not student:
-        return jsonify({"error":"Student not found"}),404
+        return error_response("Student not found",404)
     
     db.session.delete(student)
 
-    db.session.commit()
-    return jsonify({"message":"Student deleted successfully"}),200
+    result = commit_changes()
+
+    if result is not None:
+        return result
+    
+    return success_response("Student deleted successfully",status_code=200)
 
 
 @student_bp.route("/students/<int:student_id>",methods=["GET"])
@@ -239,6 +253,6 @@ def get_student(student_id):
     student = Student.query.get(student_id)
 
     if not student:
-        return jsonify({"error":"Student not found"}),404
+        return error_response("Student not found",404)
 
-    return jsonify(student_to_dict(student)), 200
+    return success_response("Student retrieved successfully",student_to_dict(student),200)

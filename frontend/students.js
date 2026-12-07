@@ -11,7 +11,7 @@ export async function loadStudents(studentTable){
         const data = await apiRequest(`${API_BASE_URL}/api/students`);
 
         studentTable.innerHTML = "";
-            data.forEach(function(student) {
+            data.data.forEach(function(student) {
                 studentTable.innerHTML += `
                 <tr>
                     <td>${student["id"]}</td>
@@ -74,11 +74,11 @@ export async function edit_student(studentId, studentForm, submitButton) {
         const data= await apiRequest(`${API_BASE_URL}/api/students/${selectedStudentId}`);
         isEditing = true;
 
-        studentForm["name"].value = data["name"];
-        studentForm["email"].value = data["email"];
-        studentForm["course"].value = data["course"];
-        studentForm["semester"].value = data["semester"];
-        studentForm["marks"].value = data["marks"];
+        studentForm["name"].value = data.data["name"];
+        studentForm["email"].value = data.data["email"];
+        studentForm["course"].value = data.data["course"];
+        studentForm["semester"].value = data.data["semester"];
+        studentForm["marks"].value = data.data["marks"];
 
         submitButton.textContent = "Update Student";
 
