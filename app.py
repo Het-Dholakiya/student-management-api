@@ -1,6 +1,6 @@
 from flask import Flask, send_from_directory
 from config import Config
-from extensions import db
+from extensions import db, migrate
 from models.students import Student
 from api import student_bp
 import api.student_routes
@@ -36,7 +36,7 @@ file_handler.setFormatter(
 
 app.logger.addHandler(file_handler)
 db.init_app(app)
-
+migrate.init_app(app,db)
 app.register_blueprint(student_bp,url_prefix="/api")
 
 with app.app_context():
