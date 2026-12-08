@@ -11,7 +11,7 @@ export async function loadStudents(studentTable){
         const data = await apiRequest(`${API_BASE_URL}/api/students`);
 
         studentTable.innerHTML = "";
-            data.data.forEach(function(student) {
+            data.data.students.forEach(function(student) {
                 studentTable.innerHTML += `
                 <tr>
                     <td>${student["id"]}</td>

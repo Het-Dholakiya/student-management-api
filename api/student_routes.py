@@ -121,11 +121,34 @@ def validate_patch_data(data,student_id):
 
 @student_bp.route("/students", methods=["GET"])
 def get_all_students():
-    students = Student.query.all()
 
-    student_list = [student_to_dict(student) for student in students]
+    page = request.args.get("page","1")
+    per_page = request.args.get("per_page","10")
 
-    return success_response("Students retrieved successfully",student_list,200)
+    try:
+        page = int(page)
+        per_page = int(per_page)
+    except ValueError:
+        return error_response("Page and per_page must be integers", 400)
+
+    if page < 1:
+        return error_response("Page must be at least 1", 400)
+    
+    if per_page < 1 or per_page > 100:
+        return error_response("per_page must be between 1 and 100", 400)
+    
+    students = Student.query.paginate(page=page, per_page=per_page, error_out=False)
+
+    student_list = [student_to_dict(student) for student in students.items]
+    pagination_data = {
+        "page":students.page, 
+        "per_page":students.per_page, 
+        "total":students.total, 
+        "pages":students.pages, 
+        "has_next":students.has_next, 
+        "has_prev":students.has_prev
+    }
+    return success_response("Students retrieved successfully",{"students":student_list,"pagination":pagination_data},200)
 
 
 @student_bp.route("/students", methods=["POST"])
