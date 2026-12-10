@@ -286,3 +286,44 @@ def get_student(student_id):
         return error_response("Student not found",404)
 
     return success_response("Student retrieved successfully",student_to_dict(student),200)
+
+# @student_bp.route("/learn-query")
+# def learn_query():
+    
+#     students = db.session.query(Student.name,Student.marks).filter(
+#     Student.semester == 3
+# ).one()
+#     # for student in students:
+#     #     print(student.email)
+#     #     print(student.course)
+#     return {
+#         "students": [
+#             {"email": student.name, "course": student.marks}
+#             for student in students
+#         ]
+#     }
+
+# @student_bp.route("/learn-count")
+# def learn_count():
+#     total_students = Student.query.filter_by(semester = 3).count()
+
+#     return {
+#         "total_students": total_students
+#     }
+
+# @student_bp.route("/learn-with-entities")
+# def learn_with_entities():
+
+#     query = Student.query.filter(Student.semester == 3)
+
+#     students = query.with_entities(
+#         Student.email,
+#         Student.marks
+#     ).all()
+
+#     return {
+#         "students": [
+#             {"email": student.email, "marks": student.marks}
+#             for student in students
+#         ]
+#     }
